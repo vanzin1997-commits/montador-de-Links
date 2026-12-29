@@ -1,0 +1,175 @@
+<html>
+
+<head>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+	<title>Montador de Links v5</title>
+</head>
+
+<body>
+	<form id='meuFormulario'>
+		<span class="titulo1">Id do Questionário</span>
+		<br>
+		<input type="text" class="idQuest" />
+		<br>
+		<div class="container">
+			<p><span class="container-child">lime</span></p><input type="radio" name="sourceRadio" class="sourceRadio"
+				value="1">&nbsp&nbsp&nbsp&nbsp
+			<p><span class="container-child">qualtrics</span></p><input type="radio" name="sourceRadio"
+				class="sourceRadio" value="2" checked>&nbsp&nbsp&nbsp&nbsp
+			<p><span class="container-child">Decipher</span></p><input type="radio" name="sourceRadio" class="sourceRadio"
+				value="3">
+		</div>
+		<div class="container">
+			<p><span class='container-child'>Externo</span></p><input type="checkbox" class="partnerCheckbox">
+		</div>
+		<div class="container">
+			<p><span class='container-child'>Parâmetro Custom</span></p><span><input type="text"
+					style="margin-top: 10%;" class="customParam"></span>
+		</div>
+		<div class="container">
+			<div class="param container-child">
+				<div class="container-child">
+					<span>auth</span><br><input type="checkbox" class="paramCheckbox" value="auth"><br><br>
+					<span>age</span><br><input type="checkbox" class="paramCheckbox" value="age" checked><br><br>
+					<span>gender</span><br><input type="checkbox" class="paramCheckbox" value="gender" checked><br><br>
+					<span>sel</span><br><input type="checkbox" class="paramCheckbox" value="sel" checked><br><br>
+				</div>
+				<div class="container-child">
+					<span>country</span><br><input type="checkbox" class="paramCheckbox" value="country"><br><br>
+					<span>state</span><br><input type="checkbox" class="paramCheckbox" value="state"><br><br>
+					<span>region</span><br><input type="checkbox" class="paramCheckbox" value="region"><br><br>
+					<span>am</span><br><input type="checkbox" class="paramCheckbox" value="am"><br><br>
+				</div>
+				<div class="container-child">
+					<span>city</span><br><input type="checkbox" class="paramCheckbox" value="city"><br><br>
+				</div>
+			</div>
+			<div class="lang container-child">
+				<span>Idioma</span><br>
+				<div class="container">
+					<p><span class="container-child">Portugês</span></p><input type="radio" name="paramRadio"
+						class="paramRadio" value="pt-BR" checked>&nbsp&nbsp&nbsp&nbsp
+					<p><span class="container-child">Español</span></p><input type="radio" name="paramRadio"
+						class="paramRadio" value="es">
+				</div>
+			</div>
+			<div class="version container-child">
+				<span>Versão</span><br>
+				<div class="container">
+					<p><span class="container-child">live</span></p><input type="radio" name="versionRadio"
+						class="versionRadio" value="-live">&nbsp&nbsp&nbsp&nbsp
+					<p><span class="container-child">1</span></p><input type="radio" name="versionRadio"
+						class="versionRadio" value="1">&nbsp&nbsp&nbsp&nbsp
+					<p><span class="container-child">2</span></p><input type="radio" name="versionRadio"
+						class="versionRadio" value="2">&nbsp&nbsp&nbsp&nbsp
+					<p><span class="container-child">3</span></p><input type="radio" name="versionRadio"
+						class="versionRadio" value="3" checked>&nbsp&nbsp&nbsp&nbsp
+					<p><span class="container-child">4</span></p><input type="radio" name="versionRadio"
+						class="versionRadio" value="4">&nbsp&nbsp&nbsp&nbsp
+					<p><span class="container-child">prod</span></p><input type="radio" name="versionRadio"
+						class="versionRadio" value="-prod">
+				</div>
+			</div>
+		</div>
+		<!--<button onclick="createLink()">Montar Link</button>-->
+		<input type="button" id="createLink" value="Montar Link">
+		<br><br>
+		<span class="linkTestes">Link TESTES:</span><input type="text" disabled class="link" id="linkTestes">
+		<br><br>
+		<span class="linkLive">Link LIVE:</span><input type="text" disabled class="link" id="linkLive">
+
+		<script>
+			$(document).ready(function () {
+				let largura = $('body').width();
+				$("#linkTestes, #linkLive").width((largura / 1.5));
+
+
+				function createLink() {
+					let idQuestio = $(".idQuest").val();
+					if (idQuestio.length < 6) {
+						alert("Id de questionário invalido!");
+					} else {
+						let idioma = $(".paramRadio:checked").val();
+						let version = $(".versionRadio:checked").val();
+						let source = $(".sourceRadio:checked").val();
+						let externo = $(".partnerCheckbox:checked").is(":checked") ? true : false;
+						let customParam = $(".customParam").val().trim() != "" ? $(".customParam").val() : "";
+
+						let link = source == 1 ? "http://surveys" + version + ".surveytaking.com/index.php/" + idQuestio + "?lang=" + idioma + "&newtest=Y" : source == 2 ? 'https://offerwise.qualtrics.com/jfe/form/' + idQuestio + '?' : 'https://web.norstatsurveys.com/survey/selfserve/53c/'+idQuestio + '?';
+						//let linkTestes = source == 1 ? "https://test-programming.surveytaking.com/index.php/"+idQuestio+"?lang=" : '';
+
+
+						$("#linkTestes").val(source == 1 ? link : '');
+						let vetParam = new Array();
+						$(".paramCheckbox:checked").each(function () {
+							let aux = $(this).val();
+							vetParam.push(aux);
+						})
+						if (customParam != "") {
+							if(externo){
+								let aux = customParam;
+								customParam = "&";
+								customParam+=aux;
+							}
+							vetParam.push(customParam);
+						}
+						link += (externo && source != 3) ? "link=LIVE"  :source == 1 ? "&link=LIVE&owid=&" : source == 2 ? 'link=LIVE&owid=&' : 'owid=&';
+						for (let i = 0; i < vetParam.length; i++) {
+							let aux = vetParam[i] == "auth" ? vetParam[i] + '={auth.NAOK}&' : vetParam[i] + "=&";
+							link += aux;
+						}
+						link += externo ? "" : "panelistid=";
+						
+						link = link[link.length-1] == "&" ? link.slice(0,link.length-1) : link;
+
+						
+						$("#linkLive").val(link);
+					}
+				}
+
+
+				$("#createLink").click(function () {
+					createLink();
+				})
+
+				$(".partnerCheckbox").click(function () {
+					if ($(this).is(":checked")) {
+						$(".paramCheckbox").each(function () {
+							$(this).prop("checked", false);
+						})
+					}
+				})
+				$(".paramCheckbox").click(function () {
+					if ($(this).is(":checked")) {
+						$(".partnerCheckbox").prop("checked", false);
+					}
+				})
+			})
+		</script>
+	</form>
+</body>
+
+</html>
+<style>
+	.container {
+		display: flex;
+		/*border: 3px solid #000;
+    padding: 20px;*/
+	}
+
+	.container-child {
+		width: 20%;
+		float: left;
+		/*padding: 20px;
+    border: 2px solid red;*/
+	}
+
+	.link {
+		color: black;
+	}
+
+	body {
+		background-color: #2a2a2a;
+		color: white;
+	}
+</style>
